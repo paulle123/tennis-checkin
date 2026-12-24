@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tennis Check-in</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0 auto;
+    max-width: 480px;
+    font-family: system-ui, sans-serif;
+    color: #1c2321;
+    background: #f3f5f4;
+  }
+
+  /* Stays visible while the list scrolls */
+  header {
+    position: sticky;
+    top: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    color: #fff;
+    background: #17543a;
+  }
+
+  h1 { margin: 0; font-size: 20px; }
+
+  #counter { font-size: 18px; font-weight: 600; }
+
+  #roster { margin: 0; padding: 12px; list-style: none; }
+
+  #roster li { margin-bottom: 8px; }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 56px; /* comfortable thumb target */
+    padding: 8px 16px;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    background: #fff;
+    border: 2px solid #d5dbd8;
+    border-radius: 10px;
+    cursor: pointer;
+    touch-action: manipulation; /* no double-tap zoom on fast taps */
+  }
+
+  .row:focus-visible { outline: 3px solid #1f6feb; outline-offset: 2px; }
+
+  .row[aria-pressed="true"] { background: #dff3e7; border-color: #1f7a4d; }
+
+  .name { flex: 1; font-weight: 600; }
+  .utr { color: #55605b; font-variant-numeric: tabular-nums; }
+  .status { width: 64px; text-align: right; font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Check-in</h1>
+  <div id="counter" aria-live="polite"></div>
+</header>
+<main>
+  <ul id="roster"></ul>
+</main>
+
+<script>
+  // Fictional players. "present" is the only field that changes.
+  const kids = [
+    { id: 1, name: "Mia Carter", utr: 3.42, present: false },
+    { id: 2, name: "Leo Navarro", utr: 4.15, present: false },
+    { id: 3, name: "Ava Lindholm", utr: 2.87, present: false },
+    { id: 4, name: "Noah Okafor", utr: 5.31, present: false },
+    { id: 5, name: "Zoe Petrov", utr: 3.96, present: false },
+    { id: 6, name: "Ethan Brooks", utr: 2.24, present: false },
+    { id: 7, name: "Lily Tanaka", utr: 4.78, present: false },
+    { id: 8, name: "Owen Fischer", utr: 1.95, present: false },
+    { id: 9, name: "Sofia Reyes", utr: 5.6, present: false },
+    { id: 10, name: "Caleb Nguyen", utr: 3.1, present: false },
+    { id: 11, name: "Ruby Hassan", utr: 2.53, present: false },
+    { id: 12, name: "Max Delgado", utr: 4.4, present: false }
+  ];
+
+  const roster = document.getElementById("roster");
+  const counter = document.getElementById("counter");
+
+  // Builds one list item for a kid and wires up its tap handler.
+  function createRow(kid) {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "row";
+    button.append(
+      createCell("name", kid.name),
+      createCell("utr", "UTR " + kid.utr.toFixed(2)),
+      createCell("status", "")
+    );
+    button.addEventListener("click", () => togglePresence(kid, button));
+    updateRow(kid, button);
+    item.append(button);
+    return item;
+  }
+
+  // Creates a <span> with a class and text.
+  function createCell(className, text) {
+    const cell = document.createElement("span");
+    cell.className = className;
+    cell.textContent = text;
+    return cell;
+  }
+
+  // Flips the kid's state, then refreshes the row and the counter.
+  function togglePresence(kid, button) {
+    kid.present = !kid.present;
+    updateRow(kid, button);
+    updateCounter();
+  }
+
+  // Makes one row match the kid's current state.
+  function updateRow(kid, button) {
+    button.setAttribute("aria-pressed", String(kid.present));
+    button.querySelector(".status").textContent = kid.present ? "Present" : "Absent";
+  }
+
+  // Recounts present kids from the data and shows the total.
+  function updateCounter() {
+    const presentCount = kids.filter(kid => kid.present).length;
+    counter.textContent = `${presentCount} / ${kids.length} present`;
+  }
+
+  // Draws the initial screen once.
+  function init() {
+    roster.append(...kids.map(createRow));
+    updateCounter();
+  }
+
+  init();
+</script>
+</body>
+</html>
