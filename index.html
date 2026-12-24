@@ -29,6 +29,8 @@
 
   h1 { margin: 0; font-size: 20px; }
 
+  #session { margin: 4px 0 0; font-size: 14px; }
+
   #counter { font-size: 18px; font-weight: 600; }
 
   #roster { margin: 0; padding: 12px; list-style: none; }
@@ -59,18 +61,50 @@
   .name { flex: 1; font-weight: 600; }
   .utr { color: #55605b; font-variant-numeric: tabular-nums; }
   .status { width: 64px; text-align: right; font-size: 14px; }
+
+  /* Always reachable without scrolling */
+  footer {
+    position: sticky;
+    bottom: 0;
+    padding: 12px;
+    background: #f3f5f4;
+    border-top: 1px solid #d5dbd8;
+  }
+
+  #finish {
+    width: 100%;
+    min-height: 52px;
+    font: inherit;
+    font-weight: 600;
+    color: #fff;
+    background: #17543a;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  #finish:focus-visible { outline: 3px solid #1f6feb; outline-offset: 2px; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Check-in</h1>
+  <div>
+    <h1>Check-in</h1>
+    <p id="session"></p>
+  </div>
   <div id="counter" aria-live="polite"></div>
 </header>
 <main>
   <ul id="roster"></ul>
 </main>
+<footer>
+  <button type="button" id="finish">Finish check-in</button>
+</footer>
 
+<script src="xlsx.full.min.js"></script>
 <script>
+  const GROUP_NAME = "Academy Group";
+
   // Fictional players. "present" is the only field that changes.
   const kids = [
     { id: 1, name: "Mia Carter", utr: 3.42, present: false },
@@ -89,6 +123,8 @@
 
   const roster = document.getElementById("roster");
   const counter = document.getElementById("counter");
+  const session = document.getElementById("session");
+  const finishButton = document.getElementById("finish");
 
   // Builds one list item for a kid and wires up its tap handler.
   function createRow(kid) {
@@ -128,16 +164,72 @@
     button.querySelector(".status").textContent = kid.present ? "Present" : "Absent";
   }
 
-  // Recounts present kids from the data and shows the total.
+  // Counts present kids from the data.
+  function countPresent() {
+    return kids.filter(kid => kid.present).length;
+  }
+
+  // Shows the current total in the header.
   function updateCounter() {
-    const presentCount = kids.filter(kid => kid.present).length;
-    counter.textContent = `${presentCount} / ${kids.length} present`;
+    counter.textContent = `${countPresent()} / ${kids.length} present`;
+  }
+
+  // Returns today's local date as YYYY-MM-DD (toISOString() would give UTC).
+  function getLocalDate() {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    return `${now.getFullYear()}-${month}-${day}`;
+  }
+
+  // Shows the group name and date in the header.
+  function updateSession(date) {
+    session.textContent = `${GROUP_NAME} · ${date}`;
+  }
+
+  // Turns every kid, present or absent, into one spreadsheet row.
+  function buildRows(date) {
+    return kids.map(kid => ({
+      Date: date,
+      Group: GROUP_NAME,
+      Name: kid.name,
+      UTR: kid.utr, // stays a number so Excel can sort and average it
+      Present: kid.present ? "Yes" : "No"
+    }));
+  }
+
+  // Builds the file name; anything unsafe in the group name becomes "-".
+  function buildFileName(date) {
+    const group = GROUP_NAME.trim().replace(/[^\p{L}\p{N}]+/gu, "-");
+    return `checkin-${group}-${date}.xlsx`;
+  }
+
+  // Creates the workbook and starts the download.
+  function exportToExcel(date) {
+    const sheet = XLSX.utils.json_to_sheet(buildRows(date));
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, sheet, "Check-in");
+    XLSX.writeFile(workbook, buildFileName(date));
+  }
+
+  // Asks for confirmation, then exports. Cancel changes nothing.
+  function finishCheckin() {
+    if (typeof XLSX === "undefined") {
+      alert("Export is unavailable: xlsx.full.min.js did not load.");
+      return;
+    }
+    const date = getLocalDate();
+    updateSession(date); // the page may have been open since yesterday
+    const message = `${countPresent()} of ${kids.length} present. Finish check-in and download the file?`;
+    if (confirm(message)) exportToExcel(date);
   }
 
   // Draws the initial screen once.
   function init() {
+    updateSession(getLocalDate());
     roster.append(...kids.map(createRow));
     updateCounter();
+    finishButton.addEventListener("click", finishCheckin);
   }
 
   init();
