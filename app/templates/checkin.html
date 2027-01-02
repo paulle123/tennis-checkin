@@ -33,6 +33,21 @@
 
   #counter { font-size: 18px; font-weight: 600; }
 
+  .header-side { text-align: right; }
+
+  .logout {
+    padding: 6px 0;
+    font: inherit;
+    font-size: 14px;
+    color: #fff;
+    text-decoration: underline;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .logout:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
   #roster { margin: 0; padding: 12px; list-style: none; }
 
   #roster li { margin-bottom: 8px; }
@@ -92,7 +107,13 @@
     <h1>Check-in</h1>
     <p id="session"></p>
   </div>
-  <div id="counter" aria-live="polite"></div>
+  <div class="header-side">
+    <div id="counter" aria-live="polite"></div>
+    <form method="POST" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="logout">Log out</button>
+    </form>
+  </div>
 </header>
 <main>
   <ul id="roster"></ul>
@@ -101,7 +122,7 @@
   <button type="button" id="finish">Finish check-in</button>
 </footer>
 
-<script src="xlsx.full.min.js"></script>
+<script src="{{ url_for('static', filename='xlsx.full.min.js') }}"></script>
 <script>
   const GROUP_NAME = "Academy Group";
 

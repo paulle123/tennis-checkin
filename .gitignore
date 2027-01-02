@@ -1,3 +1,9 @@
 .venv/
-*.db
+venv/
 __pycache__/
+*.pyc
+.env
+instance/
+*.db
+*.db-wal
+*.db-shm

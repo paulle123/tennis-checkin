@@ -1,0 +1,23 @@
+/* Styles for base.html and login.html. checkin.html has its own. */
+:root { --ink: #1c2321; --line: #d5dbd8; --accent: #17543a; --bg: #f3f5f4; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; color: var(--ink);
+       background: var(--bg); line-height: 1.5; }
+.container { max-width: 480px; margin: 0 auto; padding: 0 16px; }
+.site-header { background: #fff; border-bottom: 1px solid var(--line); }
+.header-inner { display: flex; align-items: center; justify-content: space-between;
+                padding: 14px 16px; }
+.brand { font-weight: 700; text-decoration: none; color: var(--ink); font-size: 1.1rem; }
+main.container { padding: 24px 16px 48px; }
+h1 { margin: 0 0 16px; font-size: 1.5rem; }
+.login-form label { display: block; margin-bottom: 4px; font-weight: 600; }
+/* 16px text stops iOS from zooming in on focus */
+.login-form input { width: 100%; min-height: 48px; margin-bottom: 16px; padding: 8px 12px;
+                    font: inherit; font-size: 16px; border: 1px solid #7d8883;
+                    border-radius: 8px; }
+.login-form button { width: 100%; min-height: 52px; font: inherit; font-weight: 600;
+                     color: #fff; background: var(--accent); border: 0;
+                     border-radius: 10px; cursor: pointer; }
+:focus-visible { outline: 3px solid #1f6feb; outline-offset: 2px; }
+.flash { color: #9b1c1c; background: #fdecec; border: 1px solid #f5c2c2;
+         padding: 10px 14px; border-radius: 6px; }
