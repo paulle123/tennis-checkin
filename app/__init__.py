@@ -30,4 +30,10 @@ def create_app(config_class=Config):
     from .routes.checkin import bp as checkin_bp
     app.register_blueprint(checkin_bp)
 
+    from .routes.kids import bp as kids_bp
+    app.register_blueprint(kids_bp)
+
+    from .routes.export import bp as export_bp
+    app.register_blueprint(export_bp)
+
     return app

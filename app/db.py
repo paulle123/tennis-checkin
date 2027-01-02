@@ -8,6 +8,22 @@ from werkzeug.security import generate_password_hash
 
 MIN_PASSWORD_LENGTH = 8
 
+# Fictional players for development and demos.
+SEED_KIDS = [
+    ("Mia Carter", 3.42),
+    ("Leo Navarro", 4.15),
+    ("Ava Lindholm", 2.87),
+    ("Noah Okafor", 5.31),
+    ("Zoe Petrov", 3.96),
+    ("Ethan Brooks", 2.24),
+    ("Lily Tanaka", 4.78),
+    ("Owen Fischer", 1.95),
+    ("Sofia Reyes", 5.6),
+    ("Caleb Nguyen", 3.1),
+    ("Ruby Hassan", 2.53),
+    ("Max Delgado", 4.4),
+]
+
 
 def get_db():
     """One connection per request, cached on Flask's `g` object."""
@@ -39,6 +55,22 @@ def init_db_command():
     """Create the tables. Safe to run again."""
     init_db()
     click.echo("Database initialized.")
+
+
+@click.command("seed-kids")
+@with_appcontext
+def seed_kids_command():
+    """Add 12 fictional kids, only if the list is empty."""
+    db = get_db()
+    try:
+        if db.execute("SELECT 1 FROM kids LIMIT 1").fetchone():
+            click.echo("Already seeded")
+            return
+    except sqlite3.OperationalError as e:
+        raise click.ClickException(f"{e}. Did you run init-db?")
+    with db:
+        db.executemany("INSERT INTO kids (name, utr) VALUES (?, ?)", SEED_KIDS)
+    click.echo(f"Seeded {len(SEED_KIDS)} kids")
 
 
 @click.command("create-user")
@@ -74,4 +106,5 @@ def create_user_command(name, role):
 def init_app(app):
     app.teardown_appcontext(close_db)
     app.cli.add_command(init_db_command)
+    app.cli.add_command(seed_kids_command)
     app.cli.add_command(create_user_command)
