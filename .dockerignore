@@ -1,0 +1,26 @@
+# Secrets and data
+**/.env
+**/.env.*
+**/instance
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/*.xlsx
+**/*.csv
+
+# Not needed in the image
+.git
+.gitignore
+.dockerignore
+Dockerfile
+fly.toml
+**/.venv
+**/venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+docs
+tests
+pytest.ini
+requirements-dev.txt
+run.py

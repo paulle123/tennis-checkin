@@ -1,0 +1,40 @@
+# https://fly.io/docs/reference/configuration/
+# SECRET_KEY is not here: it is stored with `fly secrets set`.
+
+app = 'tennis-checkin'
+primary_region = 'dfw'
+
+# Lets gunicorn finish open requests before the machine stops.
+kill_signal = 'SIGTERM'
+
+[build]
+
+[env]
+  DATABASE_PATH = '/data/checkin.db'
+  FLASK_DEBUG = '0'
+
+# SQLite lives on one volume, so run exactly one machine: fly deploy --ha=false
+[mounts]
+  source = 'data'
+  destination = '/data'
+  initial_size = '1gb'
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  # Sleeps when nobody uses it and wakes up on the next request.
+  auto_stop_machines = 'stop'
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ['app']
+
+  [[http_service.checks]]
+    interval = '30s'
+    timeout = '5s'
+    grace_period = '10s'
+    method = 'GET'
+    path = '/login'
+
+[[vm]]
+  size = 'shared-cpu-1x'
+  memory = '512mb'
